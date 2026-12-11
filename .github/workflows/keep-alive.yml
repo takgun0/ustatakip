@@ -1,0 +1,34 @@
+# Supabase'i uyanık tutar.
+# Ücretsiz plandaki projeler 7 gün hiç istek almazsa duraklatılır (INACTIVE). Bu iş her gün
+# veritabanına küçük bir okuma isteği gönderir: herkese açık hazır şablonlardan bir satır.
+# Yalnızca tarayıcıya zaten giden yayımlanabilir anahtar kullanılır (repo değişkenleri, gizli değil).
+#
+# Not: GitHub, 60 gün boyunca hiç commit almayan depolarda zamanlanmış işleri kendiliğinden
+# kapatır. Öyle olursa Actions sekmesinden "Supabase keep-alive" işini yeniden etkinleştirin.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # her gün 06:17 UTC (09:17 TSİ)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Veritabanına istek gönder
+        run: |
+          status=$(curl -sS -o body.json -w '%{http_code}' --retry 3 --retry-delay 20 \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/process_templates?select=id&business_id=is.null&limit=1")
+          echo "HTTP $status: $(head -c 200 body.json)"
+          if [ "$status" != "200" ]; then
+            echo "::error::Supabase yanıt vermedi (HTTP $status). Proje duraklatılmış olabilir; panelden yeniden başlatın."
+            exit 1
+          fi

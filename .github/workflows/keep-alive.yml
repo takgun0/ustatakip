@@ -1,6 +1,6 @@
 # Supabase'i uyanık tutar.
 # Ücretsiz plandaki projeler 7 gün hiç istek almazsa duraklatılır (INACTIVE). Bu iş her gün
-# veritabanına küçük bir okuma isteği gönderir: herkese açık hazır şablonlardan bir satır.
+# veritabanında public.ping() fonksiyonunu çağırır (veri döndürmez; migration 20261211120000).
 # Yalnızca tarayıcıya zaten giden yayımlanabilir anahtar kullanılır (repo değişkenleri, gizli değil).
 #
 # Not: GitHub, 60 gün boyunca hiç commit almayan depolarda zamanlanmış işleri kendiliğinden
@@ -25,8 +25,8 @@ jobs:
       - name: Veritabanına istek gönder
         run: |
           status=$(curl -sS -o body.json -w '%{http_code}' --retry 3 --retry-delay 20 \
-            -H "apikey: $SUPABASE_KEY" \
-            "$SUPABASE_URL/rest/v1/process_templates?select=id&business_id=is.null&limit=1")
+            -X POST -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}' \
+            "$SUPABASE_URL/rest/v1/rpc/ping")
           echo "HTTP $status: $(head -c 200 body.json)"
           if [ "$status" != "200" ]; then
             echo "::error::Supabase yanıt vermedi (HTTP $status). Proje duraklatılmış olabilir; panelden yeniden başlatın."

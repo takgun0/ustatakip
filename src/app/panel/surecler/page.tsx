@@ -388,7 +388,13 @@ export default function SureclerPage() {
                   {load.ready.map((t) => (
                     <li key={t.id} className="flex items-center gap-3 rounded-ut border border-ut-border px-3.5 py-3">
                       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                        <span className="text-[15px] font-bold">{t.sector}</span>
+                        <span className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="text-[15px] font-bold">{t.name}</span>
+                          {/* Aynı sektörde birden çok hazır şablon var: addan anlaşılmıyorsa sektör de yazılır */}
+                          {!t.name.toLocaleLowerCase("tr").includes(t.sector.toLocaleLowerCase("tr")) && (
+                            <span className="text-xs font-semibold text-ut-text-muted">{t.sector}</span>
+                          )}
+                        </span>
                         <span className="truncate text-[13px] text-ut-text-muted">{t.template_stages.map((s) => s.name).join(" → ")}</span>
                       </span>
                       <Button variant="secondary" onClick={() => void cloneReady(t)} loading={busy === t.id} loadingText="Ekleniyor…" disabled={busy !== null}>

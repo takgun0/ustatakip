@@ -86,7 +86,8 @@ begin
      where business_id = v_biz and sector = j->>'sector' order by created_at limit 1;
     if v_tpl is null then
       select public._clone_template(t.id, v_biz) into v_tpl
-        from public.process_templates t where t.business_id is null and t.sector = j->>'sector';
+        from public.process_templates t where t.business_id is null and t.sector = j->>'sector'
+       order by t.created_at limit 1;
     end if;
 
     select array_agg(id order by position) into v_stages from public.template_stages where template_id = v_tpl;

@@ -1,5 +1,6 @@
 -- UstaTakip · Hazır şablonlar (business_id NULL = herkese açık)
--- Tekrar çalıştırılabilir: aynı sektörde hazır şablon varsa atlanır.
+-- Bir sektörde birden çok hazır şablon olabilir (ör. Mobilya Üretim, Koltuk Döşeme). Kayıtta sektörün
+-- en eski şablonu kopyalanır (handle_new_user). Tekrar çalıştırılabilir: aynı adlı hazır şablon varsa atlanır.
 
 do $$
 declare
@@ -15,10 +16,12 @@ begin
       ('Kaporta ve Boya',    'Kaporta ve Boya',    array['Teslim Alındı','Hasar Tespiti','Kaporta Onarımı','Boya Hazırlığı','Boya','Pasta ve Cila','Teslime Hazır']),
       ('Elektronik Tamiri',  'Elektronik Tamiri',  array['Teslim Alındı','Arıza Tespiti','Parça Bekleniyor','Onarım','Test','Teslime Hazır']),
       ('Tadilat ve Tesisat', 'Tadilat ve Tesisat', array['Keşif Yapıldı','Malzeme Tedariki','Söküm','Uygulama','Kontrol ve Temizlik','Teslime Hazır']),
-      ('Ayakkabı Tamiri',    'Ayakkabı Tamiri',    array['Teslim Alındı','İnceleme','Onarım','Boya ve Bakım','Teslime Hazır'])
+      ('Ayakkabı Tamiri',    'Ayakkabı Tamiri',    array['Teslim Alındı','İnceleme','Onarım','Boya ve Bakım','Teslime Hazır']),
+      ('Mobilya',    'Koltuk Döşeme',             array['Teslim Alındı','Söküm ve İnceleme','Kumaş Seçimi','İskelet ve Sünger','Döşeme','Son Kontrol','Teslime Hazır']),
+      ('Oto Yıkama', 'Detaylı Bakım ve Seramik',  array['Teslim Alındı','Köpüklü Yıkama','Kil ve Ön Temizlik','Pasta ve Polisaj','Seramik Kaplama','Kürlenme','Teslime Hazır'])
     ) as t(sector, name, stages)
   loop
-    if exists (select 1 from public.process_templates where business_id is null and sector = r.sector) then
+    if exists (select 1 from public.process_templates where business_id is null and name = r.name) then
       continue;
     end if;
 

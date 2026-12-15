@@ -328,14 +328,16 @@ function IsDetay() {
   }
 
   async function removePhoto(p: PhotoItem) {
+    if (!window.confirm("Bu fotoğraf kaldırılsın mı? Müşteri de artık göremez; geri alınamaz.")) return;
     setFlash(null);
     setBusy("photo-delete");
     try {
       await deleteStagePhoto(p);
+      setFlash({ tone: "success", title: "Fotoğraf kaldırıldı" });
     } catch (e) {
       setFlash({
         tone: "danger",
-        title: "Fotoğraf silinemedi",
+        title: "Fotoğraf kaldırılamadı",
         text: e instanceof Error ? e.message : undefined,
       });
     }
@@ -532,6 +534,8 @@ function IsDetay() {
                         photos={photos}
                         uploading={uploading[s.id] ?? 0}
                         onAdd={(files) => void addPhotos(s.id, files)}
+                        onDelete={(p) => void removePhoto(p)}
+                        disabled={busy === "photo-delete"}
                       />
                     )}
                     {up && (

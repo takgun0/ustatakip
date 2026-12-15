@@ -60,7 +60,7 @@ export async function uploadStagePhoto(jobId: string, stageId: string, file: Fil
 export async function deleteStagePhoto(media: Pick<JobMedia, "id" | "storage_path">): Promise<void> {
   const supabase = getSupabase();
   const { error } = await supabase.from("job_media").delete().eq("id", media.id);
-  if (error) throw new Error("Fotoğraf silinemedi. Yeniden deneyin.");
+  if (error) throw new Error("Fotoğraf kaldırılamadı. Yeniden deneyin.");
   signedCache.delete(media.storage_path);
   await supabase.storage.from(BUCKET).remove([media.storage_path]);
 }

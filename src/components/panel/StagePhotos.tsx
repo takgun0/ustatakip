@@ -20,7 +20,10 @@ type Props = {
   disabled?: boolean;
 };
 
-/** E4 aşama fotoğrafları: küçük resimler, silme ve ekleme. Görseller imzalı URL ile gelir. */
+/**
+ * E4 aşama fotoğrafları: küçük resimler, kaldırma ve ekleme. Görseller imzalı URL ile gelir.
+ * Kaldır düğmesi iki görünümde de var: aktif aşamada 32 px, biten aşamanın küçük karesinde 24 px.
+ */
 export function StagePhotos({ stageName, photos, uploading, onAdd, onDelete, variant, disabled }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const grid = variant === "grid";
@@ -66,15 +69,19 @@ export function StagePhotos({ stageName, photos, uploading, onAdd, onDelete, var
               </span>
             )}
           </a>
-          {onDelete && grid && (
+          {onDelete && (
             <button
               type="button"
               onClick={() => onDelete(p)}
               disabled={disabled}
-              aria-label={`${stageName} fotoğrafı ${i + 1}: sil`}
-              className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full border-0 bg-black/60 text-white hover:bg-ut-danger disabled:opacity-50"
+              title="Fotoğrafı kaldır"
+              aria-label={`${stageName} fotoğrafı ${i + 1}: kaldır`}
+              className={cn(
+                "absolute flex items-center justify-center rounded-full border-0 bg-black/60 text-white hover:bg-ut-danger focus-visible:bg-ut-danger disabled:opacity-50",
+                grid ? "top-1.5 right-1.5 size-8" : "-top-1.5 -right-1.5 size-6 ring-2 ring-ut-surface",
+              )}
             >
-              <IconX size={16} />
+              <IconX size={grid ? 16 : 12} />
             </button>
           )}
         </div>
